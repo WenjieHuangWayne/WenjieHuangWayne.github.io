@@ -104,7 +104,9 @@
 
     var visible = 0;
     items.forEach(function (li) {
-      var okCat = cat === "all" || li.getAttribute("data-cat") === cat;
+      // data-cat may hold several space-separated themes, e.g. "risk seq"
+      var cats = (li.getAttribute("data-cat") || "").split(/\s+/);
+      var okCat = cat === "all" || cats.indexOf(cat) !== -1;
       var okType = type === "any" || li.getAttribute("data-type") === type;
       var okQ = !q || norm(li.textContent).indexOf(q) !== -1;
       var show = okCat && okType && okQ;
