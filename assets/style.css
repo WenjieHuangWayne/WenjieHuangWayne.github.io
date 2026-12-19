@@ -221,8 +221,6 @@ ol.pubs > li::before {
 }
 /* when JS filtering is active, numbering is recomputed for visible entries */
 html.js ol.pubs > li::before { content: "[" var(--n) "]"; }
-ol.pubs.no-num > li { padding-left: 0; }
-ol.pubs.no-num > li::before, html.js ol.pubs.no-num > li::before { content: none; }
 .pub-title { font-weight: 600; }
 .pub-authors { color: var(--muted); font-size: 14.5px; }
 .pub-venue { font-size: 14.5px; }
