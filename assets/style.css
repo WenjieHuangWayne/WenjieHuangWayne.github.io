@@ -343,6 +343,10 @@ footer .visit .stat-num { font-variant-numeric: tabular-nums; color: var(--text,
 
 /* ---------- Responsive ---------- */
 @media (max-width: 720px) {
+  /* six nav items: wrap onto centred rows instead of hiding items in a scroll strip */
+  .nav-inner { flex-wrap: wrap; justify-content: center; padding: 0 10px; overflow-x: visible; }
+  .nav a { padding: 10px 9px; font-size: 14.5px; }
+  .nav .spacer { display: none; }
   .masthead-inner { flex-direction: column; align-items: center; text-align: center; padding: 28px 0 24px; }
   /* stacked layout: same 84px circle, centred */
   .avatar-slot { flex: 0 0 auto; align-self: center; }
@@ -353,6 +357,10 @@ footer .visit .stat-num { font-variant-numeric: tabular-nums; color: var(--text,
   main { padding: 26px 0 44px; }
   ol.pubs > li { padding-left: 0; }
   ol.pubs > li::before { position: static; margin-right: 6px; }
+}
+
+@media (max-width: 430px) {
+  .masthead .zh-name { font-size: 13px; }
 }
 
 @media print {
