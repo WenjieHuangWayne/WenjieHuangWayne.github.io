@@ -67,6 +67,100 @@
     });
   })();
 
+
+  /* ---------- Artwork gallery layout: every work fits one rectangle ---------- */
+  (function () {
+    var gallery = document.querySelector(".gallery");
+    if (!gallery) return;
+    var figs = Array.prototype.slice.call(gallery.querySelectorAll("figure.art"));
+    if (figs.length < 2) return;
+    var GAP = 12;          // horizontal gap between tiles in a row (keep in sync with CSS)
+    var MIN_H = 120;       // never squeeze a row below this height
+    var STACK_BELOW = 520; // below this container width: single column
+
+    function ar(f) {
+      if (f.__ar) return f.__ar;
+      var img = f.querySelector("img");
+      var v = (img && img.naturalWidth && img.naturalHeight)
+        ? img.naturalWidth / img.naturalHeight
+        : parseFloat(f.getAttribute("data-ar"));
+      if (!(v > 0)) v = 4 / 3;
+      return (f.__ar = v);
+    }
+
+    // Split the list into contiguous rows whose heights are as even as possible.
+    function rowsFor(items, W) {
+      var n = items.length, ars = items.map(ar), pre = [0], i, r, j, R;
+      for (i = 0; i < n; i++) pre.push(pre[i] + ars[i]);
+      function rowH(a, b) { return (W - GAP * (b - a - 1)) / (pre[b] - pre[a]); }
+      var best = null;
+      for (R = 1; R <= Math.min(3, n); R++) {
+        var dp = [], prev = [];
+        for (r = 0; r <= R; r++) { dp.push(new Array(n + 1)); prev.push(new Array(n + 1)); }
+        dp[0][0] = 0;
+        for (r = 1; r <= R; r++) {
+          for (i = r; i <= n; i++) {
+            for (j = r - 1; j < i; j++) {
+              if (dp[r - 1][j] === undefined) continue;
+              var h = rowH(j, i);
+              if (h < MIN_H) continue;
+              var c = dp[r - 1][j] + Math.log(h) * Math.log(h);
+              if (dp[r][i] === undefined || c < dp[r][i]) { dp[r][i] = c; prev[r][i] = j; }
+            }
+          }
+        }
+        if (dp[R][n] === undefined) continue;
+        var cuts = [n]; i = n;
+        for (r = R; r > 0; r--) { i = prev[r][i]; cuts.unshift(i); }
+        var hs = [];
+        for (r = 0; r < R; r++) hs.push(rowH(cuts[r], cuts[r + 1]));
+        var ratio = Math.max.apply(null, hs) / Math.min.apply(null, hs);
+        if (!best || ratio < best.ratio - 0.001) best = { cuts: cuts, ratio: ratio };
+      }
+      return best;
+    }
+
+    function layout() {
+      var W = gallery.clientWidth;
+      if (!W) return;
+      var stacked = W < STACK_BELOW;
+      var plan = stacked ? rowsFor(figs, 900) : rowsFor(figs, W);
+      if (!plan) { stacked = true; plan = rowsFor(figs, 900); }
+      if (!plan) return;
+      gallery.classList.toggle("is-stacked", stacked);
+      var rows = document.createDocumentFragment();
+      for (var r = 0; r < plan.cuts.length - 1; r++) {
+        var row = document.createElement("div");
+        row.className = "art-row";
+        for (var k = plan.cuts[r]; k < plan.cuts[r + 1]; k++) {
+          figs[k].style.flexGrow = String(ar(figs[k]));
+          row.appendChild(figs[k]);
+        }
+        rows.appendChild(row);
+      }
+      gallery.textContent = "";
+      gallery.appendChild(rows);
+    }
+
+    var lastW = 0, raf = 0;
+    function schedule() {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(function () {
+        var W = gallery.clientWidth;
+        if (Math.abs(W - lastW) < 2) return;
+        lastW = W;
+        layout();
+      });
+    }
+    layout();
+    if (window.ResizeObserver) new ResizeObserver(schedule).observe(gallery);
+    window.addEventListener("resize", schedule);
+    // images may finish loading after the first pass: recompute with real ratios
+    figs.forEach(function (f) {
+      var img = f.querySelector("img");
+      if (img) img.addEventListener("load", function () { f.__ar = 0; schedule(); });
+    });
+  })();
   /* ---------- Selected Works expandable summaries (Home) ---------- */
   (function () {
     var toggles = Array.prototype.slice.call(document.querySelectorAll(".pub-toggle"));
