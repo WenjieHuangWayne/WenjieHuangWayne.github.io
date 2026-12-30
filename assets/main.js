@@ -55,7 +55,7 @@
   /* ---------- Artwork images (optional, same trick as the photo) ---------- */
   (function () {
     Array.prototype.forEach.call(document.querySelectorAll("[data-art]"), function (img) {
-      var ph = img.parentNode.querySelector(".art-ph");
+      var ph = (img.closest ? img.closest(".art-frame") : img.parentNode).querySelector(".art-ph");
       function show() {
         if (!img.naturalWidth) return;
         img.hidden = false;
