@@ -258,3 +258,19 @@
 
   apply();
 })();
+
+/* ---------- Footer: auto year + last updated ----------
+   © year follows the visitor's clock; "Last updated" follows the
+   page's Last-Modified header (i.e. the latest site deployment). */
+(function () {
+  var y = document.getElementById("foot-year");
+  if (y) y.textContent = new Date().getFullYear();
+  var u = document.getElementById("foot-updated");
+  if (u) {
+    var d = new Date(document.lastModified);
+    var M = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    if (!isNaN(d.getTime()) && d.getFullYear() > 2000) {
+      u.textContent = "Last updated " + M[d.getMonth()] + " " + d.getFullYear();
+    }
+  }
+})();
